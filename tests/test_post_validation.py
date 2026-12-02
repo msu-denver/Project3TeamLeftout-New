@@ -19,7 +19,7 @@ Testing section.
 
 import pytest
 
-from post_validation import validate_post
+from campusboard.post_validation import validate_post
 
 
 VALID = {

@@ -4,8 +4,8 @@
    Context: posts (list, already sorted newest first by the route),
             can_post (bool: True for logged-in students).
    Each post needs: id, title, subject, post_type, created_at, author.name.
-   Endpoint names (posts.*) and author.name are placeholders until the
-   layout and User model are agreed. #}
+   Endpoints (posts.*) come from the posts blueprint (posts.py).
+   author.name depends on the User model from US1. #}
 {% extends "base.html" %}
 {% block title %}Message board{% endblock %}
 
