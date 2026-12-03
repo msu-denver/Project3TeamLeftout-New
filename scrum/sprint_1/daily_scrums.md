@@ -32,6 +32,10 @@ Participants: Ethan Sroka
 
 Ethan Sroka (Role A)
 
-- Done: Claimed role A (Scrum Master). Wrote sprint 1 planning notes.
-- Next: Fill in daily scrums from Discord, clean up the GitHub board, review PRs #6 (US1) and #7 (US2).
-- Blockers: Waiting on a new repo invitation from Soul (the first one expired), so nothing can be pushed yet.
+- Done: Claimed role A (Scrum Master). Wrote sprint 1 planning notes and daily scrums. Reviewed and manually tested PR #6 (US1) and PR #7 (US2) locally with Docker. All automated tests passed (9/9 for US1, 20/20 with US2). Left review comments on both (author names in file headers, adding Closes #4 / #5, leftover notes in the instructions files).
+- Next: Approve PRs #6 and #7 once repo access is granted (#6 must merge first). Clean up the GitHub board. Let Pete know the US4 board route should be named posts.board so login redirects to it. Check main branch protection and that the instructor is a collaborator.
+- Blockers: Waiting on a new repo invitation from Soul (the first one expired), so nothing can be pushed or approved yet.
+
+Decisions:
+
+- Teacher accounts are created with an access code at sign-up (implemented in PR #6). This answers the open question from 12/01.
