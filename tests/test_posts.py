@@ -5,15 +5,17 @@
 import os
 import re
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import patch
 from uuid import uuid4
 
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.campusboard import create_app, database_url
 from src.campusboard.extensions import db
 from src.campusboard.models import Post, User
+from src.campusboard.posts import denver_time
 from src.campusboard.repositories.posts import add_post, get_post, list_posts
 from src.campusboard.services.posts import (
     POST_TYPES,
@@ -91,6 +93,12 @@ class CreatePostServiceTests(unittest.TestCase):
             create_post(make_user("teacher"), "Title", "Message", "Exams",
                         "question")
         save.assert_not_called()
+
+    def test_times_show_in_denver_time(self):
+        winter = datetime(2026, 12, 5, 19, 0, tzinfo=timezone.utc)
+        summer = datetime(2026, 7, 4, 18, 30, tzinfo=timezone.utc)
+        self.assertEqual(denver_time(winter), "12/05/2026 12:00 PM MST")
+        self.assertEqual(denver_time(summer), "07/04/2026 12:30 PM MDT")
 
     def test_get_post_rejects_out_of_range_ids_without_a_query(self):
         for post_id in (0, -1, 2147483648):
@@ -302,6 +310,21 @@ class PostRouteDatabaseTests(PostgresSchemaCase):
         response = self.submit(csrf_path="/posts")
         self.assertEqual(response.status_code, 403)
         self.assertEqual(self.post_count(), 1)
+
+    def test_database_error_shows_message_and_503(self):
+        self.login("student")
+        with patch("src.campusboard.posts.create_post",
+                   side_effect=SQLAlchemyError("down")):
+            response = self.submit()
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Could not save your post.", response.get_data(
+            as_text=True))
+
+    def test_service_refusal_is_403(self):
+        self.login("student")
+        with patch("src.campusboard.posts.create_post",
+                   side_effect=PostingNotAllowedError):
+            self.assertEqual(self.submit().status_code, 403)
 
     def test_unknown_post_is_404(self):
         self.login("student")

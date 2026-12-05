@@ -27,7 +27,7 @@
             <strong>{{ post.post_type | capitalize }}</strong>
             &middot; {{ post.subject }}
             &middot; by {{ post.author.name }}
-            &middot; <time datetime="{{ post.created_at.isoformat() }}">{{ post.created_at.strftime("%m/%d/%Y %I:%M %p") }}</time>
+            &middot; <time datetime="{{ post.created_at.isoformat() }}">{{ post.created_at | denver_time }}</time>
         </p>
     </li>
     {% endfor %}
