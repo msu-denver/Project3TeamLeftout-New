@@ -1,5 +1,5 @@
 # Description: Public landing page for CampusBoard.
-# Author: Team Left Out (US1)
+# Author: Soul Martin
 
 from flask import Blueprint, render_template
 

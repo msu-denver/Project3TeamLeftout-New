@@ -1,5 +1,5 @@
 # Description: US1 validation and PostgreSQL registration tests.
-# Author: Team Left Out (US1)
+# Author: Soul Martin
 
 import os
 import re

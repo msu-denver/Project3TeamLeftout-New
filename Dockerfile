@@ -1,5 +1,5 @@
 # Description: Build the CampusBoard web application.
-# Author: Team Left Out (US1)
+# Author: Soul Martin
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
