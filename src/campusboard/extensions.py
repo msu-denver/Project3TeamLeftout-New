@@ -1,5 +1,5 @@
 # Description: Shared Flask extensions for all feature blueprints.
-# Author: Team Left Out (US1, US2)
+# Author: Soul Martin
 
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy

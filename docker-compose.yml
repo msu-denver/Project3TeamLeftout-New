@@ -1,5 +1,5 @@
 # Description: Run CampusBoard and its persistent PostgreSQL database.
-# Author: Team Left Out (US1)
+# Author: Soul Martin
 services:
   db:
     image: postgres:16

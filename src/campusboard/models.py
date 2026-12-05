@@ -1,5 +1,5 @@
 # Description: Domain models shared by CampusBoard features.
-# Author: Team Left Out (US1, US2)
+# Author: Soul Martin
 
 from flask_login import UserMixin
 from sqlalchemy import func

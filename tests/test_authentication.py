@@ -1,5 +1,5 @@
 # Description: Test US2 credential checks and login/logout behavior.
-# Author: Team Left Out (US2)
+# Author: Soul Martin
 
 import os
 import re

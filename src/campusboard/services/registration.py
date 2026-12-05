@@ -1,5 +1,5 @@
 # Description: Validate registration and create student/teacher accounts.
-# Author: Team Left Out (US1)
+# Author: Soul Martin
 
 from hmac import compare_digest
 

@@ -1,5 +1,5 @@
 # Description: Registration, login, and logout routes.
-# Author: Team Left Out (US1, US2)
+# Author: Soul Martin
 
 from urllib.parse import unquote, urlsplit
 
