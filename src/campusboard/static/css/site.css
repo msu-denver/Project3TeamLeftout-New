@@ -37,3 +37,20 @@ button:hover, .button:hover { background: #103956; }
 .nav-links { align-items: center; }
 .nav-form { display: inline; margin: 0; }
 .nav-form button { width: auto; margin: 0; padding: .45rem .75rem; }
+
+.board-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+    margin: 1rem 0;
+}
+
+.board-filter-field {
+    display: grid;
+    gap: .35rem;
+    width: min(100%, 14rem);
+}
+
+.board-filter button { width: auto; margin: 0; }
+.board-filter a { padding: .8rem 0; }

@@ -40,11 +40,17 @@ def denver_time(moment):
 @bp.get("/posts")
 @login_required
 def board():
-    """Show every post, newest first. Any logged-in user can read."""
+    """Show the newest posts first, optionally limited to one subject."""
+    selected_subject = request.args.get("subject")
+    if selected_subject not in SUBJECTS:
+        selected_subject = None
+
     return render_template(
         "board.html",
-        posts=list_posts(),
+        posts=list_posts(subject=selected_subject),
         can_post=can_create_posts(current_user),
+        subjects=SUBJECTS,
+        selected_subject=selected_subject,
     )
 
 

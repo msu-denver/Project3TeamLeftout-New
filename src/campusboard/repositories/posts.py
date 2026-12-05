@@ -22,13 +22,12 @@ def add_post(post):
         raise
 
 
-def list_posts():
-    """Return every post, newest first, with its author loaded."""
-    query = (
-        db.select(Post)
-        .options(joinedload(Post.author))
-        .order_by(Post.created_at.desc(), Post.id.desc())
-    )
+def list_posts(*, subject=None):
+    """Return posts newest first, optionally filtered by subject."""
+    query = db.select(Post).options(joinedload(Post.author))
+    if subject is not None:
+        query = query.where(Post.subject == subject)
+    query = query.order_by(Post.created_at.desc(), Post.id.desc())
     return list(db.session.scalars(query))
 
 
