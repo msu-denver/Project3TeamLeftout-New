@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Comments ({{ comments|length }})</h2>
+{% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('campusboard.comment', post_id=post.id) }}">
+        {{form.hidden_tag()}}
+        {{ form.content }}
+        <button type="submit">Submit</button>
+    </form>
+{% else %}
+<p><a href="{{ url_for('auth.login', next=request.path) }}">Log in</a> to add a comment.</p>
+{% endif %}
+
+{% for comment in comments %}
+    <div class="comment">
+        <p><strong>{{ comment.user.name }}</strong> said:</p>
+        <time datetime="{{ comment.created_at.isoformat() }}">
+            {{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}
+        </time>
+        <p style="white-space: pre-line">{{ comment.content }}</p>
+    </div>
+{% else %}
+    <p>No comments yet. Be the first to comment!</p>
+{% endfor %}
+
+{% endblock %}
+
