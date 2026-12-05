@@ -10,7 +10,9 @@
 {% block title %}Message board{% endblock %}
 
 {% block content %}
+<p class="eyebrow">{{ current_user.role | capitalize }} account</p>
 <h1>Message board</h1>
+<p>Welcome, {{ current_user.name }}!</p>
 
 {% if can_post %}
 <p><a href="{{ url_for('posts.new_post') }}">New post</a></p>

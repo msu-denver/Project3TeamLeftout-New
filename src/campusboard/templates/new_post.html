@@ -15,6 +15,7 @@
 {% endif %}
 
 <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <p>
         <label for="title">Title</label><br>
         <input id="title" name="title" maxlength="120" required
