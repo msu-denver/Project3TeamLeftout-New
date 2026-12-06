@@ -24,7 +24,7 @@ class Post{
 {field} + subject : Subject
 {field} + post_type : PostType
 + author_id : Integer <<FK users.id>>
-{field} + created_at : Datetime(timezone)
+{field} + created_at : DateTime(timezone)
 
 }
 
