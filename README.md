@@ -49,7 +49,9 @@ The final product must be deployed using Docker containerization technology and 
 
 A final progress report must be submitted. The report should include sprint summaries, completed and incomplete user stories, lessons learned, and a burndown chart. An image generated from the burndown chart must be displayed in the repository README.
 # UML Class Diagram
-<img width="1059" height="698" alt="class" src="https://github.com/user-attachments/assets/94d73a23-1d28-43d7-bb6c-be8199e6ad8b" />
+![CampusBoard class diagram](uml/class.png)
+
+PlantUML source: [`uml/class.wsd`](uml/class.wsd)
 
 # Self and Team Evaluation 
 
