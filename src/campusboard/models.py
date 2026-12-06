@@ -1,5 +1,5 @@
 # Description: Domain models shared by CampusBoard features.
-# Author: Pete Dives
+# Author: Soul Martin (User model, US1/US2); Pete Dives (Post model, US3)
 
 from flask_login import UserMixin
 from sqlalchemy import func

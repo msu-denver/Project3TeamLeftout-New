@@ -1,5 +1,5 @@
 # Description: Create the Flask app and connect its shared extensions.
-# Author: Team Left Out (US1); Pete Dives (posts blueprint, US3/US4)
+# Author: Soul Martin (US1, US2); Pete Dives (posts blueprint, US3/US4)
 
 import os
 
