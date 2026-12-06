@@ -108,3 +108,35 @@ Total: 100 points
 -5 Little or no evidence of continuous development on the dev branch
 -5 No burndown chart was created
 ```
+
+## Test coverage
+
+The US1–US4 suite on `dev` (`9ea0e61`) passed all 56 tests and measured **87.82%** combined statement and branch coverage. The run includes the PostgreSQL tests for registration, login, and posts, plus the white-box tests for post validation. [HTML coverage report](htmlcov/index.html)
+
+The committed report refers readers to the original source files for attribution. Regenerating the report includes the full source comments.
+
+From the repository root, use Python 3.12 or 3.13 and Docker to create an isolated test environment.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+
+docker run --detach --rm --name campusboard-coverage-db \
+  --env POSTGRES_PASSWORD=coverage-local-only \
+  --publish 127.0.0.1::5432 postgres:16
+docker exec campusboard-coverage-db pg_isready -h 127.0.0.1 -U postgres
+```
+
+Once PostgreSQL reports that it is accepting connections, run the suite and generate the report.
+
+```bash
+export TEST_DATABASE_URL="postgresql+psycopg://postgres:coverage-local-only@$(docker port campusboard-coverage-db 5432/tcp)/postgres"
+RUN_REGISTRATION_DB_TESTS=1 RUN_AUTH_DB_TESTS=1 RUN_POSTS_DB_TESTS=1 \
+  python -m coverage run --branch --source=src/campusboard -m unittest discover -s tests -v
+python -m coverage report --precision=2 --show-missing
+python -m coverage html --skip-empty -d htmlcov --precision=2 --title "CampusBoard coverage"
+
+docker stop campusboard-coverage-db
+unset TEST_DATABASE_URL
+```
