@@ -1,9 +1,10 @@
-# Description: Save registered users and handle unique-email conflicts.
+# Description: Find and save users, handling unique-email conflicts.
 # Author: Soul Martin
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from ..extensions import db
+from ..models import User
 
 
 class DuplicateEmailError(Exception):
@@ -24,3 +25,8 @@ def add_user(user):
     except SQLAlchemyError:
         db.session.rollback()
         raise
+
+
+def find_user_by_email(email):
+    """Return the account with the normalized email, if it exists."""
+    return db.session.scalar(db.select(User).where(User.email == email))

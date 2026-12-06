@@ -1,0 +1,10 @@
+{# Description: Protected lobby until US4 is integrated. Author: Soul Martin #}
+{% extends "base.html" %}
+{% block title %}My account | CampusBoard{% endblock %}
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">{{ current_user.role | capitalize }} account</p>
+    <h1>Welcome, {{ current_user.name }}!</h1>
+    <p>You are logged in. The message board will be available when US4 is integrated.</p>
+</section>
+{% endblock %}

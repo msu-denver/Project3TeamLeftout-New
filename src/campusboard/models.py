@@ -33,13 +33,13 @@ class User(UserMixin, db.Model):
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
-        """Verify a password against its hash; used by US2 later."""
+        """Verify a password against its stored hash."""
         return check_password_hash(self.password_hash, password)
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    """Allow Flask-Login to reload a user from a future US2 session."""
+    """Reload the signed-in user from the database."""
     try:
         identifier = int(user_id)
     except (TypeError, ValueError):
