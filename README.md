@@ -327,11 +327,11 @@ Goal: registration, login/logout, creating posts, and browsing posts (US1–US4,
 
 Goal: comments (US5) and teacher answers (US6), then the optional US7 and US8, the testing and documentation, and two releases.
 
-<!-- TODO: update this list when US5, US6 and US7 are merged. -->
+<!-- TODO: update US7 when #32 is merged. -->
 | Story | Status |
 |---|---|
-| US5 – Comment and reply | Approved (#31) |
-| US6 – Answer student questions | In progress |
+| US5 – Comment and reply | Done (#31) |
+| US6 – Answer student questions | Done (#34) |
 | US7 – Edit and delete posts (optional) | Approved (#32) |
 | US8 – Filter posts by subject (optional) | Done (#29) |
 
@@ -340,8 +340,8 @@ Also in Sprint 2: the Selenium black-box test (#30), the class diagram (#5), the
 ## Completed and incomplete stories
 
 <!-- TODO: final list at the end of Sprint 2. -->
-- **Completed:** US1, US2, US3, US4, US8.
-- **In progress at the time of writing:** US5, US6, US7.
+- **Completed:** US1, US2, US3, US4, US5, US6, US8.
+- **In progress at the time of writing:** US7 (approved, #32).
 
 ## Lessons learned
 
