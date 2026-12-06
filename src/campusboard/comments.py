@@ -34,12 +34,12 @@ def create(post_id):
             request.form.get("content", "")
         )
     except SQLAlchemyError:
-        flash("Couldn't save comment. Please try again.", "error")
+        flash("Could not save your comment. Please try again.", "error")
         return render_template("post_detail.html", post=post, errors={}), 503
     if errors:
         return render_template(
             "post_detail.html", post=post, errors=errors
         ), 400
-    flash("Comment has been added", "success")
+    flash("Your comment was added.", "success")
     detail_url = url_for("posts.post_detail", post_id=post.id)
     return redirect(detail_url + "#replies", code=303)
