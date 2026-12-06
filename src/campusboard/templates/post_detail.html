@@ -21,6 +21,10 @@
         &middot; <time datetime="{{ post.created_at.isoformat() }}">{{ post.created_at | denver_time }}</time>
     </p>
     <div class="post-message" style="white-space: pre-line">{{ post.message }}</div>
+    {% if can_manage %}
+    <p><a href="{{ url_for('posts.edit_post', post_id=post.id) }}">Edit post</a></p>
+    <p><a href="{{ url_for('posts.confirm_post_delete', post_id=post.id) }}">Delete post</a></p>
+    {% endif %}
 </article>
 
 <section id="replies" aria-labelledby="replies-heading">

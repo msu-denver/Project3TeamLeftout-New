@@ -22,7 +22,10 @@ from .services.posts import (
     SUBJECTS,
     PostingNotAllowedError,
     can_create_posts,
+    can_manage_post,
     create_post,
+    delete_post,
+    update_post,
 )
 
 bp = Blueprint("posts", __name__)
@@ -84,13 +87,78 @@ def new_post():
     return redirect(url_for("posts.post_detail", post_id=post.id), code=303)
 
 
-def render_form(errors):
-    """Render the new-post form; entered values come from request.form."""
+@bp.route("/posts/<int:post_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_post(post_id):
+    """Allow a student to change a post they authored."""
+    post = get_post(post_id)
+    if post is None:
+        abort(404)
+    if not can_manage_post(current_user, post):
+        abort(403)
+    if request.method == "GET":
+        return render_form({}, post_id=post_id, values={
+            "title": post.title,
+            "message": post.message,
+            "subject": post.subject,
+            "post_type": post.post_type,
+        })
+
+    form = request.form
+    try:
+        errors = update_post(
+            current_user,
+            post,
+            form.get("title", ""),
+            form.get("message", ""),
+            form.get("subject", ""),
+            form.get("post_type", ""),
+        )
+    except PostingNotAllowedError:
+        abort(403)
+    except SQLAlchemyError:
+        flash("Could not save your changes. Please try again.", "error")
+        return render_form({}, post_id=post_id), 503
+    if errors:
+        return render_form(errors, post_id=post_id), 400
+
+    flash("Your changes were saved.", "success")
+    return redirect(url_for("posts.post_detail", post_id=post_id), code=303)
+
+
+@bp.route("/posts/<int:post_id>/delete", methods=["GET", "POST"])
+@login_required
+def confirm_post_delete(post_id):
+    """Show a confirmation page and delete the post only on submission."""
+    post = get_post(post_id)
+    if post is None:
+        abort(404)
+    if not can_manage_post(current_user, post):
+        abort(403)
+    if request.method == "GET":
+        return render_template("confirm_post_delete.html", post=post)
+
+    try:
+        delete_post(current_user, post)
+    except PostingNotAllowedError:
+        abort(403)
+    except SQLAlchemyError:
+        flash("Could not delete your post. Please try again.", "error")
+        return render_template("confirm_post_delete.html", post=post), 503
+
+    flash("Post deleted.", "success")
+    return redirect(url_for("posts.board"), code=303)
+
+
+def render_form(errors, *, post_id=None, values=None):
+    """Render the shared form with submitted or existing values."""
     return render_template(
         "new_post.html",
         subjects=SUBJECTS,
         post_types=POST_TYPES,
         errors=errors,
+        post_id=post_id,
+        values=request.form if values is None else values,
     )
 
 
@@ -101,4 +169,7 @@ def post_detail(post_id):
     post = get_post(post_id)
     if post is None:
         abort(404)
-    return render_template("post_detail.html", post=post)
+    return render_template(
+        "post_detail.html", post=post,
+        can_manage=can_manage_post(current_user, post),
+    )

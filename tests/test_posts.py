@@ -225,28 +225,29 @@ class PostRouteDatabaseTests(PostgresSchemaCase):
         self.assertIsNotNone(match)
         return match.group(1)
 
-    def login(self, role):
+    def login(self, account):
         response = self.client.post("/login", data={
-            "email": f"{role}@example.com", "password": "SamplePass123!",
+            "email": f"{account}@example.com", "password": "SamplePass123!",
             "next": "", "csrf_token": self.csrf("/login"),
         })
         self.assertEqual(response.status_code, 303)
         return response
 
-    def submit(self, csrf_path="/posts/new", **fields):
+    def submit(self, csrf_path="/posts/new", *, target="/posts/new", **fields):
         data = {"title": "Exam 2 topics", "message": "What is covered?",
                 "subject": "Exams", "post_type": "question"}
         data.update(fields)
         if csrf_path:
             data["csrf_token"] = self.csrf(csrf_path)
-        return self.client.post("/posts/new", data=data)
+        return self.client.post(target, data=data)
 
     def post_count(self):
         with self.app.app_context():
             return db.session.scalar(db.select(db.func.count(Post.id)))
 
     def test_pages_require_login(self):
-        for path in ("/posts", "/posts/new", "/posts/1"):
+        for path in ("/posts", "/posts/new", "/posts/1", "/posts/1/edit",
+                     "/posts/1/delete"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 302)
@@ -327,6 +328,155 @@ class PostRouteDatabaseTests(PostgresSchemaCase):
                 self.assertIn("Exam topics", board)
                 self.assertIn('value="" selected', board)
 
+    def test_owner_can_edit_a_post(self):
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        edit_url = f"{detail_url}/edit"
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn(f'href="{edit_url}">Edit post</a>', detail)
+        form = self.client.get(edit_url)
+        self.assertEqual(form.status_code, 200)
+        page = form.get_data(as_text=True)
+        self.assertIn('value="Exam 2 topics"', page)
+        self.assertIn("What is covered?", page)
+        self.assertIn('value="Exams" selected', page)
+        self.assertRegex(page, r'value="question" required\s+checked')
+
+        response = self.submit(
+            edit_url, target=edit_url, title="  Revised title  ",
+            message="  Updated text  ", subject="Projects",
+            post_type="discussion",
+        )
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(response.headers["Location"], detail_url)
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn("<h1>Revised title</h1>", detail)
+        self.assertIn("Updated text", detail)
+        self.assertIn("<strong>Discussion</strong>", detail)
+        self.assertIn("Projects", detail)
+        self.assertIn("by Student", detail)
+        board = self.client.get("/posts").get_data(as_text=True)
+        self.assertIn("Revised title", board)
+        self.assertNotIn("Exam 2 topics", board)
+        self.assertEqual(self.post_count(), 1)
+
+    def test_invalid_edit_preserves_the_original_post_and_form_input(self):
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        edit_url = f"{detail_url}/edit"
+        response = self.submit(edit_url, target=edit_url, title="  ",
+                               message="Entered edit", subject="Unknown")
+        self.assertEqual(response.status_code, 400)
+        page = response.get_data(as_text=True)
+        self.assertIn("Your changes were not saved.", page)
+        self.assertIn("Title is required.", page)
+        self.assertIn("Choose a subject from the list.", page)
+        self.assertIn("Entered edit", page)
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn("Exam 2 topics", detail)
+        self.assertNotIn("Entered edit", detail)
+
+    def test_another_student_cannot_edit_or_delete_a_post(self):
+        with self.app.app_context():
+            other = User(name="Other Student", email="other@example.com",
+                         role="student")
+            other.set_password("SamplePass123!")
+            db.session.add(other)
+            db.session.commit()
+
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        edit_url = f"{detail_url}/edit"
+        delete_url = f"{detail_url}/delete"
+        self.client.post("/logout", data={
+            "csrf_token": self.csrf(detail_url),
+        })
+        self.login("other")
+
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertNotIn("Edit post", detail)
+        self.assertNotIn("Delete post", detail)
+        self.assertEqual(self.client.get(edit_url).status_code, 403)
+        response = self.submit(detail_url, target=edit_url,
+                               title="Unauthorized edit")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.client.get(delete_url).status_code, 403)
+        response = self.client.post(delete_url, data={
+            "csrf_token": self.csrf(detail_url),
+        })
+        self.assertEqual(response.status_code, 403)
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn("Exam 2 topics", detail)
+        self.assertNotIn("Unauthorized edit", detail)
+        self.assertEqual(self.post_count(), 1)
+
+    def test_edit_requires_csrf(self):
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        response = self.submit(None, target=f"{detail_url}/edit",
+                               title="Missing token")
+        self.assertEqual(response.status_code, 400)
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn("Exam 2 topics", detail)
+
+    def test_edit_rolls_back_when_the_database_write_fails(self):
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        edit_url = f"{detail_url}/edit"
+        with patch.object(db.session, "commit", side_effect=SQLAlchemyError):
+            response = self.submit(edit_url, target=edit_url,
+                                   title="Could not be saved")
+        self.assertEqual(response.status_code, 503)
+        page = response.get_data(as_text=True)
+        self.assertIn("Could not save your changes.", page)
+        self.assertIn('value="Could not be saved"', page)
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn("Exam 2 topics", detail)
+
+    def test_owner_confirms_before_deleting_a_post(self):
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        delete_url = f"{detail_url}/delete"
+        detail = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn(f'href="{delete_url}">Delete post</a>', detail)
+        confirmation = self.client.get(delete_url)
+        self.assertEqual(confirmation.status_code, 200)
+        page = confirmation.get_data(as_text=True)
+        self.assertIn("<strong>Exam 2 topics</strong>", page)
+        self.assertIn(f'href="{detail_url}">Cancel</a>', page)
+        self.assertEqual(self.post_count(), 1)
+
+        response = self.client.post(delete_url, data={
+            "csrf_token": self.csrf(delete_url),
+        })
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(response.headers["Location"], "/posts")
+        board = self.client.get("/posts").get_data(as_text=True)
+        self.assertIn("Post deleted.", board)
+        self.assertNotIn("Exam 2 topics", board)
+        self.assertEqual(self.client.get(detail_url).status_code, 404)
+        self.assertEqual(self.post_count(), 0)
+
+    def test_delete_requires_csrf(self):
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        response = self.client.post(f"{detail_url}/delete")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.post_count(), 1)
+
+    def test_delete_rolls_back_when_the_database_write_fails(self):
+        self.login("student")
+        detail_url = self.submit().headers["Location"]
+        delete_url = f"{detail_url}/delete"
+        token = self.csrf(delete_url)
+        with patch.object(db.session, "commit", side_effect=SQLAlchemyError):
+            response = self.client.post(delete_url, data={"csrf_token": token})
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Could not delete your post.", response.get_data(
+            as_text=True))
+        self.assertEqual(self.client.get(detail_url).status_code, 200)
+        self.assertEqual(self.post_count(), 1)
+
     def test_invalid_post_shows_errors_and_keeps_values(self):
         self.login("student")
         response = self.submit(title="   ", subject="Sports")
@@ -374,7 +524,8 @@ class PostRouteDatabaseTests(PostgresSchemaCase):
 
     def test_unknown_post_is_404(self):
         self.login("student")
-        for path in ("/posts/999999", "/posts/99999999999"):
+        for path in ("/posts/999999", "/posts/99999999999",
+                     "/posts/999999/edit", "/posts/999999/delete"):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 404)
 

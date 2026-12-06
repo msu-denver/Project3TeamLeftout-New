@@ -19,8 +19,8 @@ p { line-height: 1.5; }
 .eyebrow { color: #4e6475; font-size: .85rem; font-weight: 600; margin: 0; }
 form { display: grid; gap: .55rem; margin-top: 1.5rem; }
 label { font-weight: 600; margin-top: .45rem; }
-input, select, button { width: 100%; font: inherit; }
-input, select { border: 1px solid #aebcc7; border-radius: 6px; background: white; padding: .7rem; color: inherit; }
+input, select, button, .post-form textarea { width: 100%; font: inherit; }
+input, select, .post-form textarea { border: 1px solid #aebcc7; border-radius: 6px; background: white; padding: .7rem; color: inherit; }
 small { display: block; color: #4e6475; }
 #teacher-field:not([hidden]) { display: grid; gap: .55rem; }
 button, .button { display: inline-block; border: 0; border-radius: 6px; background: #174d78; color: white; font-weight: 600; text-align: center; padding: .8rem 1rem; text-decoration: none; cursor: pointer; margin-top: .8rem; }
@@ -32,6 +32,15 @@ button:hover, .button:hover { background: #103956; }
 .field-error { color: #882a24; font-weight: 600; }
 [aria-invalid="true"] { border: 2px solid #882a24; }
 .notice.success { background: #e7f5ee; color: #205d3b; border: 1px solid #a4d1b7; }
+
+.post-form { max-width: 44rem; gap: 1rem; }
+.post-field { display: grid; gap: .35rem; }
+.post-form textarea { resize: vertical; }
+.post-form fieldset { margin: 0; }
+.post-form fieldset label { display: inline-flex; align-items: center; gap: .4rem; margin-right: 1rem; }
+.post-form input[type="radio"] { width: auto; }
+.post-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.post-form-actions button { width: auto; margin: 0; }
 
 /* US2: keep the logout form aligned with the navigation links. */
 .nav-links { align-items: center; }

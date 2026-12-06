@@ -5,57 +5,62 @@
             errors (dict of field -> message, empty on first load).
    Endpoints (posts.*) come from the posts blueprint (posts.py). #}
 {% extends "base.html" %}
-{% block title %}New post{% endblock %}
+{% set editing = post_id is not none %}
+{% set heading = 'Edit post' if editing else 'New post' %}
+{% block title %}{{ heading }}{% endblock %}
 
 {% block content %}
-<h1>New post</h1>
+<h1>{{ heading }}</h1>
 
 {% if errors %}
-<div class="notice error" role="alert">Please fix the highlighted fields. Your post was not saved.</div>
+<div class="notice error" role="alert">Please fix the highlighted fields. {{ 'Your changes were not saved.' if editing else 'Your post was not saved.' }}</div>
 {% endif %}
 
-<form method="post" novalidate>
+<form class="post-form" method="post" novalidate>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <p>
-        <label for="title">Title</label><br>
+    <div class="post-field">
+        <label for="title">Title</label>
         <input id="title" name="title" maxlength="120" required
-               value="{{ request.form.get('title', '') }}"
+               value="{{ values.get('title', '') }}"
                {% if errors.title %}aria-invalid="true" aria-describedby="title-error"{% endif %}>
-        {% if errors.title %}<br><span id="title-error" class="field-error">{{ errors.title }}</span>{% endif %}
-    </p>
+        {% if errors.title %}<span id="title-error" class="field-error">{{ errors.title }}</span>{% endif %}
+    </div>
 
-    <p>
-        <label for="message">Message</label><br>
+    <div class="post-field">
+        <label for="message">Message</label>
         <textarea id="message" name="message" rows="8" required
-                  {% if errors.message %}aria-invalid="true" aria-describedby="message-error"{% endif %}>{{ request.form.get('message', '') }}</textarea>
-        {% if errors.message %}<br><span id="message-error" class="field-error">{{ errors.message }}</span>{% endif %}
-    </p>
+                  {% if errors.message %}aria-invalid="true" aria-describedby="message-error"{% endif %}>{{ values.get('message', '') }}</textarea>
+        {% if errors.message %}<span id="message-error" class="field-error">{{ errors.message }}</span>{% endif %}
+    </div>
 
-    <p>
-        <label for="subject">Subject</label><br>
+    <div class="post-field">
+        <label for="subject">Subject</label>
         <select id="subject" name="subject" required
                 {% if errors.subject %}aria-invalid="true" aria-describedby="subject-error"{% endif %}>
             <option value="">Choose a subject</option>
             {% for subject in subjects %}
-            <option value="{{ subject }}" {% if request.form.get('subject') == subject %}selected{% endif %}>{{ subject }}</option>
+            <option value="{{ subject }}" {% if values.get('subject') == subject %}selected{% endif %}>{{ subject }}</option>
             {% endfor %}
         </select>
-        {% if errors.subject %}<br><span id="subject-error" class="field-error">{{ errors.subject }}</span>{% endif %}
-    </p>
+        {% if errors.subject %}<span id="subject-error" class="field-error">{{ errors.subject }}</span>{% endif %}
+    </div>
 
     <fieldset {% if errors.post_type %}aria-describedby="post-type-error"{% endif %}>
         <legend>Post type</legend>
         {% for post_type in post_types %}
         <label>
             <input type="radio" name="post_type" value="{{ post_type }}" required
-                   {% if request.form.get('post_type') == post_type %}checked{% endif %}>
+                   {% if values.get('post_type') == post_type %}checked{% endif %}>
             {{ post_type | capitalize }}
-        </label><br>
+        </label>
         {% endfor %}
         {% if errors.post_type %}<span id="post-type-error" class="field-error">{{ errors.post_type }}</span>{% endif %}
     </fieldset>
 
-    <button type="submit">Post</button>
-    <a href="{{ url_for('posts.board') }}">Cancel</a>
+    {% set cancel_url = url_for('posts.post_detail', post_id=post_id) if editing else url_for('posts.board') %}
+    <div class="post-form-actions">
+        <button type="submit">{{ 'Save changes' if editing else 'Post' }}</button>
+        <a href="{{ cancel_url }}">Cancel</a>
+    </div>
 </form>
 {% endblock %}

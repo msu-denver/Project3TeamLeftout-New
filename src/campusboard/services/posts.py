@@ -10,7 +10,7 @@ that the author is a student, and saves the post.
 """
 
 from ..models import Post
-from ..repositories.posts import add_post
+from ..repositories.posts import add_post, remove_post, save_post
 
 SUBJECTS = ("Assignments", "Exams", "Lectures", "Projects", "General")
 POST_TYPES = ("question", "discussion")
@@ -55,12 +55,21 @@ def validate_post(title, message, subject, post_type):
 
 
 class PostingNotAllowedError(Exception):
-    """Only students can create posts (teachers answer them in US6)."""
+    """The user cannot create, edit, or delete the post."""
 
 
 def can_create_posts(user):
     """Return True if this user may create posts (students only)."""
     return getattr(user, "role", None) == "student"
+
+
+def can_manage_post(user, post):
+    """Return True for the student who authored the post."""
+    return (
+        can_create_posts(user)
+        and user.id is not None
+        and user.id == post.author_id
+    )
 
 
 def create_post(author, title, message, subject, post_type):
@@ -78,3 +87,26 @@ def create_post(author, title, message, subject, post_type):
                 subject=subject, post_type=post_type, author=author)
     add_post(post)
     return post, {}
+
+
+def update_post(editor, post, title, message, subject, post_type):
+    """Save valid edits by the owner and return any field errors."""
+    if not can_manage_post(editor, post):
+        raise PostingNotAllowedError
+    errors = validate_post(title, message, subject, post_type)
+    if errors:
+        return errors
+
+    post.title = title.strip()
+    post.message = message.strip()
+    post.subject = subject
+    post.post_type = post_type
+    save_post(post)
+    return {}
+
+
+def delete_post(editor, post):
+    """Delete a post owned by this student."""
+    if not can_manage_post(editor, post):
+        raise PostingNotAllowedError
+    remove_post(post)

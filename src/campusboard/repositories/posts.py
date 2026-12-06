@@ -13,9 +13,24 @@ MAX_POST_ID = 2147483647
 
 
 def add_post(post):
-    """Save a new post, rolling back the session if the database refuses."""
+    """Save a new post."""
+    save_post(post)
+
+
+def save_post(post):
+    """Persist a post, rolling back if the database refuses the write."""
     try:
         db.session.add(post)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise
+
+
+def remove_post(post):
+    """Delete a post through the session so related records can cascade."""
+    try:
+        db.session.delete(post)
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()

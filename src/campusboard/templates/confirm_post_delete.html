@@ -1,0 +1,15 @@
+{# US7: confirm deletion of a post. Author: Rinkatur5 #}
+{% extends "base.html" %}
+{% block title %}Delete post{% endblock %}
+
+{% block content %}
+<h1>Delete post</h1>
+<p>Delete <strong>{{ post.title }}</strong> and its replies? This action is permanent.</p>
+<form method="post" action="{{ url_for('posts.confirm_post_delete', post_id=post.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="post-form-actions">
+        <button type="submit">Delete post</button>
+        <a href="{{ url_for('posts.post_detail', post_id=post.id) }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}
