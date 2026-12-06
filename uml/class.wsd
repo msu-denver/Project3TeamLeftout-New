@@ -1,12 +1,76 @@
-@startuml class
+@startuml
 
-class User {
-    email
-    name
-    creation_date
-    role
-    password
-    active
+title CampusBoard Project
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+class User{
++id : Integer <<PK>>
+{field} + name : String(100)
+{field} + email : String(254)<<unique>>
+{field} + password_hash : String(255)
+{field} + role : String(7) = "student"
+{field} + created_at : DateTime(timezone)
+--
++set_password(password : str) : None
++check_password(password : str) : bool
 }
+
+class Post{
++id : Integer <<PK>>
+{field} + title : String (120)
+{field} + message : String(5000)
+{field} + subject : Subject
+{field} + post_type : PostType
++ author_id : Integer <<FK users.id>>
+{field} + created_at : DateTime(timezone)
+
+}
+
+class Comment{
++id: Integer <<PK>>
++content : Text
++user_id : Integer <<FK users.id>>
++post_id :Integer <<FK posts.id>>
+{field} +created_at :DateTime(timezone)
+
+}
+
+enum Role {
+student
+teacher
+}
+
+enum Subject {
+Assignments
+Exams
+Lectures
+Projects
+General
+}
+
+enum PostType {
+question
+discussion
+}
+
+note right of Post
+Only students can create posts (US3).
+The board lists posts newest first (US4).
+end note
+
+note right of User
+role is stored as a string and limited to
+Role values by CHECK ck_users_role
+end note
+
+User "1" -- "0..*" Post : author writes
+User "1" -- "0..*" Comment : writes
+Post "1" -- "0..*" Comment : has
+
+User ..> Role : role values
+Post ..> Subject : subject values
+Post ..> PostType : post_type values
 
 @enduml
