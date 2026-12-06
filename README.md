@@ -51,9 +51,9 @@ A final progress report must be submitted. The report should include sprint summ
 
 ## Sprint burndown
 
-![Sprint burndown from December 1 to 6. Actual and planned remaining points were both 14 at the December 5 checkpoint.](pics/burndown.png)
+![Sprint burndown from December 1 to 6. At the December 6 checkpoint, 11 story points remained against 0 planned.](pics/burndown.png)
 
-The plan includes 22 required and 6 optional story points. The team completed US1–US4 by the December 5 checkpoint, leaving 14 points, as planned. Sprint 2 ends December 6. Its actual result is pending. [Burndown workbook](burndown.xlsx) · [Sprint 1 notes](https://github.com/xsoul279/Project3TeamLeftout-New/pull/27)
+The plan includes 22 required and 6 optional story points. US1–US4 were complete at the December 5 checkpoint, leaving 14 points as planned. US8 added 3 completed points by December 6. At that checkpoint, **17 of 28 points were complete**, with **11 remaining** against a planned 0. The remaining points are US5 (5), US6 (3), and US7 (3). Sprint 2 closeout is pending. [Burndown workbook](burndown.xlsx) · [Sprint 1 notes](https://github.com/xsoul279/Project3TeamLeftout-New/pull/27) · [US8 merge](https://github.com/xsoul279/Project3TeamLeftout-New/pull/29)
 
 # Self and Team Evaluation 
 
