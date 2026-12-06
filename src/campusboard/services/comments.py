@@ -13,6 +13,11 @@ from ..repositories.comments import add_comment
 COMMENT_MAX_LENGTH = 2000
 
 
+class AnswerNotAllowedError(Exception):
+    """Raised when a non-teacher tries to mark a comment as an answer."""
+    pass
+
+
 def validate_comment(content):
     """Return {"content": message} if the text is unusable, else {}.
 
@@ -31,15 +36,31 @@ def validate_comment(content):
     return {}
 
 
-def create_comment(author, post, content):
+def can_answer(user, post):
+    """Return True if the user is allowed to mark a comment as an answer.
+
+    Only teachers may mark answers, and only on posts that are questions.
+    """
+    is_teacher = getattr(user, "role", None) == "teacher"
+    return is_teacher and post.post_type == "question"
+
+
+def create_comment(author, post, content, is_teacher_answer=False):
     """Validate and save a new comment.
 
     Returns (comment, {}) when it was saved, or (None, errors) when the
     text is invalid. Any logged-in user may comment.
     """
+    if is_teacher_answer and not can_answer(author, post):
+        raise AnswerNotAllowedError
     errors = validate_comment(content)
     if errors:
         return None, errors
-    comment = Comment(content=content.strip(), user=author, post=post)
+    comment = Comment(
+        content=content.strip(),
+        user=author,
+        post=post,
+        is_teacher_answer=bool(is_teacher_answer),
+        )
     add_comment(comment)
     return comment, {}

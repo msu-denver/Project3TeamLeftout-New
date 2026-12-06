@@ -15,9 +15,19 @@ from flask_login import current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
 
 from .repositories.posts import get_post
-from .services.comments import create_comment
+from .services.comments import (
+    create_comment,
+    AnswerNotAllowedError,
+    can_answer,
+)
 
 bp = Blueprint("comments", __name__)
+
+
+@bp.app_template_global("can_answer_post")
+def can_answer_post(post):
+    """Return True if the current user can answer the post."""
+    return can_answer(current_user, post)
 
 
 @bp.post("/posts/<int:post_id>/comments")
@@ -27,12 +37,17 @@ def create(post_id):
     post = get_post(post_id)
     if post is None:
         abort(404, description="Post not found")
+    is_answer = request.form.get("kind") == "answer"
     try:
         comment, errors = create_comment(
             current_user._get_current_object(),
             post,
-            request.form.get("content", "")
+            request.form.get("content", ""),
+            is_teacher_answer=is_answer,
         )
+    except AnswerNotAllowedError:
+        flash("Only teachers can mark an answer.", "error")
+        return render_template("post_detail.html", post=post, errors={}), 403
     except SQLAlchemyError:
         flash("Could not save your comment. Please try again.", "error")
         return render_template("post_detail.html", post=post, errors={}), 503
