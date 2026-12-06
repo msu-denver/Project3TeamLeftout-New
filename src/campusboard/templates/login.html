@@ -1,0 +1,20 @@
+{# Description: Login form. Author: Soul Martin #}
+{% extends "base.html" %}
+{% block title %}Log in | CampusBoard{% endblock %}
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">Welcome back</p>
+    <h1>Log in</h1>
+    <p>Use the email and password you registered with.</p>
+    <form method="post" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url or '' }}">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ email }}" maxlength="254" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+    </form>
+    <p>New to CampusBoard? <a href="{{ url_for('auth.register') }}">Create an account</a>.</p>
+</section>
+{% endblock %}
