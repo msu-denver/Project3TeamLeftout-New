@@ -69,10 +69,12 @@ def create_app(test_config=None):
     from .auth import bp as auth_bp
     from .main import bp as main_bp
     from .posts import bp as posts_bp
+    from .comments import bp as comments_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(posts_bp)
+    app.register_blueprint(comments_bp)
 
     @app.cli.command("init-db")
     def init_db():
