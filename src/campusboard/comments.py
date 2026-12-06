@@ -1,46 +1,41 @@
-from flask import Blueprint, render_template, redirect, request, url_for, flash
+from flask import (
+    Blueprint,
+    abort,
+    render_template,
+    redirect,
+    request,
+    url_for,
+    flash,
+)
 from flask_login import current_user, login_required
+from sqlalchemy.exc import SQLAlchemyError
 
-from .extensions import db
-from .forms import CommentForm
-from .models import Comment, Post
+from .repositories.posts import get_post
+from .services.comments import create_comment
 
-bp = Blueprint("campusboard", __name__, url_prefix="/campusboard")
+bp = Blueprint("comments", __name__)
 
-@bp.route("/post/<int:post_id>")
-def view_post(post_id):
-    post = db.get_or_404(Post, post_id)  # missing posts
-    return render_template(
-        "view_post.html", 
-        post=post, 
-        form = CommentForm(), 
-        comments=post.comments,
-        )
 
-@bp.route("/post/<int:post_id>/comment", methods=["GET", "POST"])
+@bp.post("/posts/<int:post_id>/comment")
 @login_required
 def comment(post_id):
     """Create a comment on a post."""
-    post = db.get_or_404(Post, post_id)  # Ensure the post exists
-
-    if request.method == "GET":
-        return redirect(url_for("campusboard.view_post", post_id=post.id))
-
-    form=CommentForm()
-    if form.validate_on_submit():
-        new_comment = Comment(
-            content=form.content.data,
-            user_id=current_user.id, 
-            post_id=post.id,
-            )
-        db.session.add(new_comment)
-        db.session.commit()
-        flash("Comment added successfully.", "success")
-    else:
-        for errors in form.errors.values():
-            for error in errors:
-                flash(error, "error")
-
-    return redirect(
-        url_for("campusboard.view_post", post_id=post.id), code=303
+    post = get_post(post_id)
+    if post is None:
+        abort(404, description="Post not found")
+    try:
+        comment, errors = create_comment(
+            current_user.get_current_object(),
+            post,
+            request.form.get("content", "")
         )
+    except SQLAlchemyError:
+        flash("Couldn't save comment. Please try again.", "error")
+        return render_template("post_detail.html", post=post, errors={}), 503
+    if errors:
+        return render_template(
+            "post_detail.html", post=post, errors=errors
+            ), 400
+    flash("Comment has been added", "success")
+    detail_url = url_for("posts.post_detail", post_id=post.id)
+    return redirect(detail_url, + "#replies", code=303)
