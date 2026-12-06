@@ -176,7 +176,7 @@ PlantUML source: [`uml/class.wsd`](uml/class.wsd)
 
 # Development Process
 
-- **Board:** a GitHub Project board linked to this repo, named Issue Board Project 3, with Backlog, In progress, In review, and Done columns. Board screenshots are in `scrum/sprint_1/board.png` and `scrum/sprint_2/board.png`. <!-- TODO: add the board link. -->
+- **Board:** a GitHub Project board linked to this repo, [Issue Board Project 3](https://github.com/users/xsoul279/projects/3), with Backlog, In progress, In review, and Done columns. Board screenshots are in `scrum/sprint_1/board.png` and `scrum/sprint_2/board.png`.
 - **Issues:** every user story has an issue (`US1: Register an account`, …), and supporting work references its story. Commits and PRs reference issue numbers.
 - **Branches:** `main` holds tagged releases and is protected (one approving review required). `dev` holds ongoing work. Each task gets a branch from `dev`, and every change goes through a pull request into `dev` with at least one review before it's merged with a merge commit.
 - **Releases:** `dev` is merged into `main` through a reviewed pull request at the end of each sprint and tagged `v1` and `v2`.
