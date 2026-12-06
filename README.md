@@ -111,9 +111,7 @@ Total: 100 points
 
 ## Test coverage
 
-The US1–US4 suite on `dev` (`9ea0e61`) passed all 56 tests and measured **87.82%** combined statement and branch coverage. The run includes the PostgreSQL tests for registration, login, and posts, plus the white-box tests for post validation. [HTML coverage report](htmlcov/index.html)
-
-The committed report refers readers to the original source files for attribution. Regenerating the report includes the full source comments.
+The automated Python suite on `dev` (`69c7263`) passed all 59 tests and measured **88.10%** combined statement and branch coverage. The run includes PostgreSQL tests for registration, login, posts, and subject filtering (US8), plus the white-box tests for post validation. [HTML coverage report](htmlcov/index.html)
 
 From the repository root, use Python 3.12 or 3.13 and Docker to create an isolated test environment.
 

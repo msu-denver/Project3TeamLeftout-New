@@ -281,6 +281,52 @@ class PostRouteDatabaseTests(PostgresSchemaCase):
         board = self.client.get("/posts").get_data(as_text=True)
         self.assertLess(board.index("Newer post"), board.index("Older post"))
 
+    def test_board_filters_by_subject_and_can_clear_the_filter(self):
+        self.login("student")
+        for title, subject in (("Older exam", "Exams"),
+                               ("Unrelated project", "Projects"),
+                               ("Newer exam", "Exams")):
+            response = self.submit(title=title, subject=subject)
+            self.assertEqual(response.status_code, 303)
+
+        response = self.client.get("/posts", query_string={"subject": "Exams"})
+        self.assertEqual(response.status_code, 200)
+        board = response.get_data(as_text=True)
+        self.assertLess(board.index("Newer exam"), board.index("Older exam"))
+        self.assertNotIn("Unrelated project", board)
+        self.assertIn('value="Exams" selected', board)
+        self.assertIn('href="/posts">Clear filter</a>', board)
+
+        board = self.client.get("/posts").get_data(as_text=True)
+        self.assertLess(board.index("Newer exam"), board.index("Older exam"))
+        self.assertIn("Unrelated project", board)
+        self.assertIn('value="" selected', board)
+        self.assertNotIn("Clear filter", board)
+
+    def test_board_shows_an_empty_state_when_subject_has_no_posts(self):
+        self.login("student")
+        self.assertEqual(self.submit(title="Exam topics").status_code, 303)
+        response = self.client.get(
+            "/posts", query_string={"subject": "Lectures"},
+        )
+        self.assertEqual(response.status_code, 200)
+        board = response.get_data(as_text=True)
+        self.assertIn("No posts found for Lectures.", board)
+        self.assertNotIn("Exam topics", board)
+
+    def test_board_treats_empty_and_unknown_subjects_as_unfiltered(self):
+        self.login("student")
+        self.assertEqual(self.submit(title="Exam topics").status_code, 303)
+        for subject in ("", "Unknown"):
+            with self.subTest(subject=subject):
+                response = self.client.get("/posts", query_string={
+                    "subject": subject,
+                })
+                self.assertEqual(response.status_code, 200)
+                board = response.get_data(as_text=True)
+                self.assertIn("Exam topics", board)
+                self.assertIn('value="" selected', board)
+
     def test_invalid_post_shows_errors_and_keeps_values(self):
         self.login("student")
         response = self.submit(title="   ", subject="Sports")
