@@ -6,6 +6,11 @@
             author.name). The route returns 404 when the post doesn't exist.
    Endpoints (posts.*) come from the posts blueprint (posts.py).
    author.name depends on the User model from US1. #}
+{# US5: comments on posts. Each comment has content, created_at, and
+   user.name. The route returns 404 when the post doesn't exist.
+   Endpoints (comments.*) come from the comments blueprint (comments.py).
+   author.name depends on the User model from US1. 
+   Author: Caine Mayhew #}
 {% extends "base.html" %}
 {% block title %}{{ post.title }}{% endblock %}
 
@@ -27,7 +32,30 @@
     <h2 id="replies-heading">Replies</h2>
     {% block replies %}
     {# US5 (comments) and US6 (teacher answers) fill this in. #}
-    <p>No replies yet.</p>
+    {% set errors = errors|default({})%}
+    {% for comment in post.comments %}
+    <div class="comment">
+        <p>
+            <strong>{{ comment.user.name }}</strong>
+            &middot; <time datetime="{{ comment.created_at.isoformat() S}}">{{ comment.created_at | denver_time }}</time>
+        </p>
+        <div style="white-space:pre-line">{{ comment.content }}</div>
+    </div>
+    {% else %}
+    <p>No replies yet. Be the first to reply!</p>
+    {% endfor %}
+    <form method="post" action="{{ url_for('comments.create', post_id=post.id)}}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p>
+            <label for="content">Add a comment</label><br>
+            <textarea id="content" name="content" rows="4" required
+                {% if errors.content %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ request.form.get('content', '') }}</textarea>
+            {% if errors.content %}
+                <br><span id="content-error" class="field-error">{{ errors.content }}</span>
+            {% endif %}
+        </p>
+        <button type="submit">Post Comment</button>
+    </form>
     {% endblock %}
 </section>
 {% endblock %}
