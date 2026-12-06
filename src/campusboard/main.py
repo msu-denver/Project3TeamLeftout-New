@@ -1,5 +1,5 @@
 # Description: Public landing page and protected temporary message-board lobby.
-# Author: Team Left Out (US1, US2)
+# Author: Soul Martin
 
 from flask import Blueprint, render_template
 from flask_login import login_required

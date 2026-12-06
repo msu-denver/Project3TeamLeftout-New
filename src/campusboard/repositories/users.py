@@ -1,5 +1,5 @@
 # Description: Find and save users, handling unique-email conflicts.
-# Author: Team Left Out (US1, US2)
+# Author: Soul Martin
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 

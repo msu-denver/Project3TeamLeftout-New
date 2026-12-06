@@ -1,5 +1,5 @@
 # Description: Validate credentials using the registered user's password hash.
-# Author: Team Left Out (US2)
+# Author: Soul Martin
 
 from email_validator import EmailNotValidError, validate_email
 from werkzeug.security import check_password_hash, generate_password_hash
