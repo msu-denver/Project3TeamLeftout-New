@@ -28,6 +28,9 @@ button:hover, .button:hover { background: #103956; }
 :focus-visible { outline: 3px solid #337bb4; outline-offset: 3px; }
 .notice { max-width: 520px; margin: 0 auto 1rem; border-radius: 6px; padding: .9rem; }
 .notice.error { background: #fff0ee; color: #882a24; border: 1px solid #e7a49e; }
+/* Form field errors (US3 new-post form). Added by Pete Dives. */
+.field-error { color: #882a24; font-weight: 600; }
+[aria-invalid="true"] { border: 2px solid #882a24; }
 .notice.success { background: #e7f5ee; color: #205d3b; border: 1px solid #a4d1b7; }
 
 /* US2: keep the logout form aligned with the navigation links. */

@@ -1,5 +1,5 @@
 # Description: Create the Flask app and connect its shared extensions.
-# Author: Soul Martin
+# Author: Soul Martin (US1, US2); Pete Dives (posts blueprint, US3/US4)
 
 import os
 
@@ -68,9 +68,11 @@ def create_app(test_config=None):
     from . import models  # noqa: F401
     from .auth import bp as auth_bp
     from .main import bp as main_bp
+    from .posts import bp as posts_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(posts_bp)
 
     @app.cli.command("init-db")
     def init_db():
