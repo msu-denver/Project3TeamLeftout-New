@@ -21,7 +21,6 @@ CS 3250-002 Final Project (Project 3) · Ethan Sroka, Soul Martin, Pete Dives, C
 
 ## Use case diagram
 
-<!-- TODO: add the use case diagram from #14 (Soul) when it's merged, e.g. uml/use-case.png -->
 ![CampusBoard use case diagram](uml/use-case.png)
 
 ## Team
@@ -321,7 +320,7 @@ docker compose exec -T -e RUN_SELENIUM_TESTS=1 web python -m unittest tests.test
 
 ## Sprint 1 (Dec 1–5): goal met
 
-Goal: registration, login/logout, creating posts, and browsing posts (US1–US4, 14 points). All 14 points were completed and merged into `dev`, together with the US3 sequence diagram, the white-box test, the README draft, and the manual test setup. Released as **v1**. <!-- TODO: confirm the v1 tag. -->
+Goal: registration, login/logout, creating posts, and browsing posts (US1–US4, 14 points). All 14 points were completed and merged into `dev`, together with the US3 sequence diagram, the white-box test, the README draft, and the manual test setup. Released as [**v1**](https://github.com/xsoul279/Project3TeamLeftout-New/releases/tag/v1) on Dec 6 (#37).
 
 ## Sprint 2 (Dec 5–6)
 
