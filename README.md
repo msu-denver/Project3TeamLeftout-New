@@ -216,8 +216,69 @@ The x-axis shows the sprint dates and the y-axis the story points remaining, wit
 
 ## Test coverage
 
-<!-- TODO: after #28 merges, keep one coverage section (#28's numbers and steps) and update it with the final run. -->
 Combined statement and branch coverage from Python's `coverage` tool: **88.33%** (63 tests on `dev` at `399cb7b`, including PostgreSQL integration tests and the Selenium browser tests). The HTML report is in [`htmlcov/index.html`](htmlcov/index.html).
+<!-- TODO: update the numbers with the final run. -->
+
+Run the following in Bash from the repository root with Docker running. It creates a fresh Compose project and PostgreSQL volume, exports the report to a temporary directory on your machine, and removes the test project and its volume when the run ends.
+
+```bash
+(
+set -eu
+export POSTGRES_DB=campusboard POSTGRES_USER=campusboard
+export POSTGRES_PASSWORD=coverage-local-db SECRET_KEY=coverage-local-session
+export TEACHER_ACCESS_CODE=coverage-local-teacher SESSION_COOKIE_SECURE=0
+export WEB_PORT=0 SELENIUM_VNC_PORT=0
+coverage_project="campusboard-coverage-$(date +%s)-$$"
+coverage_output="$(mktemp -d)"
+
+compose() {
+  docker compose --file docker-compose.yml --env-file /dev/null \
+    --project-name "$coverage_project" --profile test "$@"
+}
+
+test -z "$(docker ps -aq --filter "label=com.docker.compose.project=$coverage_project")"
+test -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$coverage_project")"
+trap 'compose down -v' EXIT
+compose up --build -d
+compose exec -T web python -m pip install --user "$(sed -n '/^coverage==/p' requirements-dev.txt)"
+
+compose exec -T \
+  -e RUN_REGISTRATION_DB_TESTS=1 -e RUN_AUTH_DB_TESTS=1 \
+  -e RUN_POSTS_DB_TESTS=1 -e RUN_SELENIUM_TESTS=1 \
+  -e APP_BASE_URL=http://web:5001 web python - <<'PY'
+import unittest
+from threading import Thread
+
+from coverage import Coverage
+from werkzeug.serving import make_server
+
+coverage = Coverage(branch=True, source=["src/campusboard"],
+                    data_file="/tmp/campusboard.coverage")
+with coverage.collect():
+    from src.campusboard import create_app
+
+    server = make_server("0.0.0.0", 5001, create_app(), threaded=True)
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    try:
+        suite = unittest.defaultTestLoader.discover("tests")
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+    finally:
+        server.shutdown()
+        worker.join()
+        server.server_close()
+coverage.save()
+raise SystemExit(not result.wasSuccessful())
+PY
+
+compose exec -T web python -m coverage report --data-file=/tmp/campusboard.coverage \
+  --precision=2 --show-missing
+compose exec -T web python -m coverage html --data-file=/tmp/campusboard.coverage \
+  --skip-empty -d /tmp/htmlcov --precision=2 --title "CampusBoard coverage"
+compose cp web:/tmp/htmlcov/. "$coverage_output/"
+printf 'Coverage report saved at %s/index.html\n' "$coverage_output"
+)
+```
 
 # Deployment
 
