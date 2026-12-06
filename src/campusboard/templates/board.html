@@ -18,6 +18,22 @@
 <p><a href="{{ url_for('posts.new_post') }}">New post</a></p>
 {% endif %}
 
+<form class="board-filter" method="get" action="{{ url_for('posts.board') }}" aria-label="Filter posts">
+    <div class="board-filter-field">
+        <label for="subject-filter">Subject</label>
+        <select id="subject-filter" name="subject">
+            <option value=""{% if not selected_subject %} selected{% endif %}>All subjects</option>
+            {% for subject in subjects %}
+            <option value="{{ subject }}"{% if subject == selected_subject %} selected{% endif %}>{{ subject }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit">Filter</button>
+    {% if selected_subject %}
+    <a href="{{ url_for('posts.board') }}">Clear filter</a>
+    {% endif %}
+</form>
+
 {% if posts %}
 <ul class="post-list">
     {% for post in posts %}
@@ -32,6 +48,8 @@
     </li>
     {% endfor %}
 </ul>
+{% elif selected_subject %}
+<p>No posts found for {{ selected_subject }}.</p>
 {% else %}
 <p>There are no posts yet.{% if can_post %} Be the first to <a href="{{ url_for('posts.new_post') }}">start a discussion or ask a question</a>.{% endif %}</p>
 {% endif %}
