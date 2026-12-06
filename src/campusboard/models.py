@@ -1,5 +1,6 @@
 # Description: Domain models shared by CampusBoard features.
 # Author: Soul Martin (User model, US1/US2); Pete Dives (Post model, US3)
+# Author: Caine Mayhew (Comment model, US5)
 
 from flask_login import UserMixin
 from sqlalchemy import func
@@ -89,3 +90,38 @@ def load_user(user_id):
     if not 1 <= identifier <= 2147483647:
         return None
     return db.session.get(User, identifier)
+
+
+class Comment(db.Model):
+    """A comment on a post."""
+
+    __tablename__ = "comments"
+    __table_args__ = (
+        db.CheckConstraint(
+            "length(trim(content)) > 0",
+            name="ck_comments_content_not_empty",
+            ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    content = db.Column(db.Text, nullable=False)
+    user_id = db.Column(db.Integer,
+                        db.ForeignKey("users.id"),
+                        nullable=False, index=True)
+    post_id = db.Column(db.Integer,
+                        db.ForeignKey("posts.id"),
+                        nullable=False, index=True)
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False, server_default=func.now()
+    )
+
+    user = db.relationship("User",
+                           backref=db.backref("comments", lazy=True))
+    post = db.relationship("Post", backref=db.backref(
+        "comments",
+        lazy=True,
+        order_by="Comment.created_at.asc()",
+        cascade="all, delete-orphan",
+        ),
+    )

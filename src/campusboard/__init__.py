@@ -1,5 +1,6 @@
 # Description: Create the Flask app and connect its shared extensions.
-# Author: Soul Martin (US1, US2); Pete Dives (posts blueprint, US3/US4)
+# Author: Soul Martin (US1, US2); Pete Dives (posts blueprint, US3/US4);
+# Author: Caine Mayhew (comments blueprint, US5/6)
 
 import os
 
@@ -69,10 +70,12 @@ def create_app(test_config=None):
     from .auth import bp as auth_bp
     from .main import bp as main_bp
     from .posts import bp as posts_bp
+    from .comments import bp as comments_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(posts_bp)
+    app.register_blueprint(comments_bp)
 
     @app.cli.command("init-db")
     def init_db():
