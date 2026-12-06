@@ -1,0 +1,36 @@
+@startuml
+' Description: CampusBoard use cases based on US1–US8.
+' Author: Soul Martin
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam monochrome true
+
+actor Student as S
+rectangle "CampusBoard" {
+  usecase "US1: Register an account" as UC1
+  usecase "US2: Log in and log out" as UC2
+  usecase "US3: Create posts" as UC3
+  usecase "US4: Browse posts" as UC4
+  usecase "US5: Comment and reply" as UC5
+  usecase "US6: Answer student questions" as UC6
+  usecase "US7: Edit and delete own posts\n(Optional)" as UC7
+  usecase "US8: Filter posts by subject\n(Optional)" as UC8
+}
+actor Teacher as T
+
+S -- UC1
+S -- UC2
+S -- UC3
+S -- UC4
+S -- UC5
+S -- UC7
+S -- UC8
+
+UC1 -- T
+UC2 -- T
+UC4 -- T
+UC5 -- T
+UC6 -- T
+UC8 -- T
+@enduml
