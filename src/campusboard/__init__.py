@@ -1,6 +1,6 @@
 # Description: Create the Flask app and connect its shared extensions.
 # Author: Soul Martin (US1, US2); Pete Dives (posts blueprint, US3/US4);
-# Author:Caine Mayhew (comments blueprint, US5/6)
+# Author: Caine Mayhew (comments blueprint, US5/6)
 
 import os
 

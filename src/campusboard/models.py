@@ -1,5 +1,6 @@
 # Description: Domain models shared by CampusBoard features.
 # Author: Soul Martin (User model, US1/US2); Pete Dives (Post model, US3)
+# Author: Caine Mayhew (Comment model, US5)
 
 from flask_login import UserMixin
 from sqlalchemy import func
@@ -122,5 +123,5 @@ class Comment(db.Model):
         lazy=True,
         order_by="Comment.created_at.asc()",
         cascade="all, delete-orphan",
-    ),
-)
+        ),
+    )
