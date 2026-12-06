@@ -1,10 +1,10 @@
-{# Description: Protected lobby until US4 is integrated. Author: Soul Martin #}
+{# Description: Protected account page linking to the message board. Author: Team Left Out (US2); board link: Pete Dives (US4) #}
 {% extends "base.html" %}
 {% block title %}My account | CampusBoard{% endblock %}
 {% block content %}
 <section class="panel">
     <p class="eyebrow">{{ current_user.role | capitalize }} account</p>
     <h1>Welcome, {{ current_user.name }}!</h1>
-    <p>You are logged in. The message board will be available when US4 is integrated.</p>
+    <p>You are logged in. Go to the <a href="{{ url_for('posts.board') }}">message board</a>.</p>
 </section>
 {% endblock %}
