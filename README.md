@@ -49,6 +49,12 @@ The final product must be deployed using Docker containerization technology and 
 
 A final progress report must be submitted. The report should include sprint summaries, completed and incomplete user stories, lessons learned, and a burndown chart. An image generated from the burndown chart must be displayed in the repository README.
 
+## Sprint burndown
+
+![Sprint burndown from December 1 to 6. Actual and planned remaining points were both 14 at the December 5 checkpoint.](pics/burndown.png)
+
+The plan includes 22 required and 6 optional story points. The team completed US1–US4 by the December 5 checkpoint, leaving 14 points, as planned. Sprint 2 ends December 6. Its actual result is pending. [Burndown workbook](burndown.xlsx) · [Sprint 1 notes](https://github.com/xsoul279/Project3TeamLeftout-New/pull/27)
+
 # Self and Team Evaluation 
 
 Students must complete a self-evaluation and evaluate their team members using [this](TBD) form. This is a mandatory requirement, and the team’s grade will be placed on hold until all members have submitted their evaluations.
