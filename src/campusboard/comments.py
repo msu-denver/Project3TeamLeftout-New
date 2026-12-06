@@ -29,6 +29,7 @@ def can_answer_post(post):
     """Return True if the current user can answer the post."""
     return can_answer(current_user, post)
 
+
 @bp.post("/posts/<int:post_id>/comments")
 @login_required
 def create(post_id):

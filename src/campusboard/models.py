@@ -89,6 +89,8 @@ def load_user(user_id):
     if not 1 <= identifier <= 2147483647:
         return None
     return db.session.get(User, identifier)
+
+
 class Comment(db.Model):
     """A comment on a post."""
 
@@ -102,7 +104,12 @@ class Comment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     content = db.Column(db.Text, nullable=False)
-    is_teacher_answer = db.Column(db.boolean, nullable=False, default=False, server_default=db.false())
+    is_teacher_answer = db.Column(
+        db.boolean,
+        nullable=False,
+        default=False,
+        erver_default=db.false(),
+        )
     user_id = db.Column(db.Integer,
                         db.ForeignKey("users.id"),
                         nullable=False, index=True)

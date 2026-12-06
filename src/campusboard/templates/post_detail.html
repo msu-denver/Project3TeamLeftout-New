@@ -33,9 +33,12 @@
     {% block replies %}
     {# US5 (comments) and US6 (teacher answers) fill this in. #}
     {% set errors = errors|default({})%}
-    {% for comment in post.comments %}
-    <div class="comment">
+    {% for comment in post.comments | sort(attributes='is_teacher_answer', reverse=True) %}
+    <div class="comment{% if comment.is_teacher_answer %} teacher-answer{% endif %}">
         <p>
+            {% if comment.is_teacher_answer %}
+            <strong class="badge">Teacher answer</strong> &middot;
+            {% endif %}
             <strong>{{ comment.user.name }}</strong>
             &middot; <time datetime="{{ comment.created_at.isoformat() S}}">{{ comment.created_at | denver_time }}</time>
         </p>
@@ -55,6 +58,9 @@
             {% endif %}
         </p>
         <button type="submit">Post Comment</button>
+        {% if can_answer_post(post) %}
+        <button type="submit" name="kind" value="answer">Post as teacher answer</button>
+        {% endif %}
     </form>
     {% endblock %}
 </section>

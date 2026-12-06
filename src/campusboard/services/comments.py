@@ -17,6 +17,7 @@ class AnswerNotAllowedError(Exception):
     """Raised when a non-teacher tries to mark a comment as an answer."""
     pass
 
+
 def validate_comment(content):
     """Return {"content": message} if the text is unusable, else {}.
 
