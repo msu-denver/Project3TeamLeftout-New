@@ -1,0 +1,48 @@
+{# Description: Student and teacher sign-up form. Author: Soul Martin #}
+{% extends "base.html" %}
+{% block title %}Register | CampusBoard{% endblock %}
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">Join CampusBoard</p>
+    <h1>Create an account</h1>
+    <p>Sign up as a student or teacher to join the message board.</p>
+    <form method="post" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="name">Name</label>
+        <input id="name" name="name" value="{{ values.get('name', '') }}" maxlength="100" autocomplete="name" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ values.get('email', '') }}" maxlength="254" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="password-help" required>
+        <small id="password-help">Use at least 8 characters.</small>
+        <label for="role">Account type</label>
+        <select id="role" name="role" required>
+            <option value="student" {% if values.get('role', 'student') == 'student' %}selected{% endif %}>Student</option>
+            <option value="teacher" {% if values.get('role') == 'teacher' %}selected{% endif %}>Teacher</option>
+        </select>
+        <div id="teacher-field">
+            <label for="teacher_code">Teacher access code</label>
+            <input id="teacher_code" name="teacher_code" type="password" autocomplete="off" aria-describedby="teacher-help">
+            <small id="teacher-help">Required for teachers only. Ask the team for the code.</small>
+        </div>
+        <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+    // Keep the teacher-only input out of the way for students.
+    const role = document.getElementById('role');
+    const field = document.getElementById('teacher-field');
+    const code = document.getElementById('teacher_code');
+    function updateTeacherField() {
+        const isTeacher = role.value === 'teacher';
+        field.hidden = !isTeacher;
+        code.required = isTeacher;
+        if (!isTeacher) code.value = '';
+    }
+    role.addEventListener('change', updateTeacherField);
+    updateTeacherField();
+</script>
+{% endblock %}
