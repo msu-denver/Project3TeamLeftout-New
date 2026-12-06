@@ -49,14 +49,12 @@ def create(post_id):
         flash("Only teachers can mark an answer.", "error")
         return render_template("post_detail.html", post=post, errors={}), 403
     except SQLAlchemyError:
-        flash("Couldn't save comment. Please try again.", "error")
+        flash("Could not save your comment. Please try again.", "error")
         return render_template("post_detail.html", post=post, errors={}), 503
     if errors:
         return render_template(
             "post_detail.html", post=post, errors=errors
         ), 400
-    flash(
-        "Teacher answer has been added" if is_answer
-        else "Comment has been added", "success")
+    flash("Your comment was added.", "success")
     detail_url = url_for("posts.post_detail", post_id=post.id)
     return redirect(detail_url + "#replies", code=303)
