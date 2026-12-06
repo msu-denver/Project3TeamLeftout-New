@@ -33,7 +33,7 @@
     {% block replies %}
     {# US5 (comments) and US6 (teacher answers) fill this in. #}
     {% set errors = errors|default({})%}
-    {% for comment in post.comments | sort(attributes='is_teacher_answer', reverse=True) %}
+    {% for comment in post.comments | sort(attribute='is_teacher_answer', reverse=True) %}
     <div class="comment{% if comment.is_teacher_answer %} teacher-answer{% endif %}">
         <p>
             {% if comment.is_teacher_answer %}
