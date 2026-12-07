@@ -55,6 +55,8 @@ def create(post_id):
         return render_template(
             "post_detail.html", post=post, errors=errors
         ), 400
-    flash("Your comment was added.", "success")
+    flash(
+        "Teacher answer has been added." if is_answer
+        else "Your comment was added.", "success")
     detail_url = url_for("posts.post_detail", post_id=post.id)
     return redirect(detail_url + "#replies", code=303)
