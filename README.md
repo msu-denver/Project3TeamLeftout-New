@@ -183,7 +183,6 @@ PlantUML source: [`uml/class.wsd`](uml/class.wsd)
 
 ## Burndown chart
 
-<!-- TODO: after #26 merges, check pics/burndown.png and drop #26's duplicate burndown section. -->
 ![Sprint burndown, December 1 to 6, with the ideal and actual lines](pics/burndown.png)
 
 The x-axis shows the sprint dates and the y-axis the story points remaining, with the ideal and the actual burndown lines. The workbook is [`burndown.xlsx`](burndown.xlsx).
@@ -194,12 +193,13 @@ The x-axis shows the sprint dates and the y-axis the story points remaining, wit
 |---|---|---:|
 | White-box (US3 validation) | `tests/test_post_validation.py` | 14 |
 | Black-box (US3/US4, Selenium) | `tests/test_black_box_posts.py` | 4 |
-| Posts (US3/US4/US7) | `tests/test_posts.py` | 25+ |
-| Registration and login (US1/US2) | `tests/test_registration.py`, `tests/test_authentication.py` | |
-| Comments and teacher answers (US5/US6) | `tests/test_comments.py`, `tests/test_teacher_answers.py` | |
-| Manual tests (US1/US2) | [`tests/manual-tests.md`](tests/manual-tests.md) | |
+| Posts (US3/US4/US7) | `tests/test_posts.py` | 33 |
+| Registration and login (US1/US2) | `tests/test_registration.py`, `tests/test_authentication.py` | 20 |
+| Comments and teacher answers (US5/US6) | `tests/test_comments.py`, `tests/test_teacher_answers.py` | 35 |
+| **Automated total** | | **106** |
+| Manual tests (US1–US8) | [`tests/manual-tests.md`](tests/manual-tests.md) | 35 checks |
 
-<!-- TODO: fill in the final test counts after all PRs are merged. -->
+**Final run (Dec 6, Pete Dives):** all **106** automated tests passed on `dev` at `5f3d837` (`Ran 106 tests`, `OK`), including the PostgreSQL integration tests and the Selenium browser tests. Pete's manual browser run of US1–US8 on a fresh clone passed all 35 checks; the steps and results are in [`tests/manual-tests.md`](tests/manual-tests.md), and Pete's checklist notes from the run are in [`tests/manual-test-checklist-2026-12-06.md`](tests/manual-test-checklist-2026-12-06.md).
 
 ## White-box test: post validation (US3)
 
@@ -215,10 +215,15 @@ The x-axis shows the sprint dates and the y-axis the story points remaining, wit
 
 ## Test coverage
 
-Combined statement and branch coverage from Python's `coverage` tool: **88.33%** (63 tests on `dev` at `399cb7b`, including PostgreSQL integration tests and the Selenium browser tests). The HTML report is in [`htmlcov/index.html`](htmlcov/index.html).
-<!-- TODO: update the numbers with the final run. -->
+Combined statement and branch coverage from Python's `coverage` tool: **90.20%** (106 tests on `dev` at `5f3d837`, including the PostgreSQL integration tests and the Selenium browser tests, with the Flask server measured during browser requests). The HTML report is in [`htmlcov/index.html`](htmlcov/index.html). The first report, from 63 tests at `399cb7b` on Dec 5, was 88.33%.
 
 Run the following in Bash from the repository root with Docker running. It creates a fresh Compose project and PostgreSQL volume, exports the report to a temporary directory on your machine, and removes the test project and its volume when the run ends.
+
+**From Git Bash on Windows:** Git Bash rewrites `/tmp/...` arguments into Windows paths before they reach `docker`, which breaks the report step. Save the block below as a file (for example `coverage_run.sh`) and run it with those paths excluded:
+
+```bash
+MSYS2_ARG_CONV_EXCL="--data-file=;/tmp/htmlcov" bash coverage_run.sh
+```
 
 ```bash
 (
@@ -316,6 +321,22 @@ docker compose --profile test up --build -d
 docker compose exec -T -e RUN_SELENIUM_TESTS=1 web python -m unittest tests.test_black_box_posts -v
 ```
 
+**Run everything at once** (the final run used these). The same commands work in PowerShell, Git Bash, and macOS/Linux shells. From the repository folder:
+
+PowerShell:
+
+```powershell
+docker compose --profile test up --build -d
+docker compose exec -T -e RUN_REGISTRATION_DB_TESTS=1 -e RUN_AUTH_DB_TESTS=1 -e RUN_POSTS_DB_TESTS=1 -e RUN_SELENIUM_TESTS=1 web python -m unittest discover -s tests -v
+```
+
+Git Bash:
+
+```bash
+docker compose --profile test up --build -d
+docker compose exec -T -e RUN_REGISTRATION_DB_TESTS=1 -e RUN_AUTH_DB_TESTS=1 -e RUN_POSTS_DB_TESTS=1 -e RUN_SELENIUM_TESTS=1 web python -m unittest discover -s tests -v
+```
+
 # Final Progress Report
 
 ## Sprint 1 (Dec 1–5): goal met
@@ -326,27 +347,26 @@ Goal: registration, login/logout, creating posts, and browsing posts (US1–US4,
 
 Goal: comments (US5) and teacher answers (US6), then the optional US7 and US8, the testing and documentation, and two releases.
 
-<!-- TODO: update US7 when #32 is merged. -->
 | Story | Status |
 |---|---|
 | US5 – Comment and reply | Done (#31) |
 | US6 – Answer student questions | Done (#34) |
-| US7 – Edit and delete posts (optional) | Approved (#32) |
+| US7 – Edit and delete posts (optional) | Done (#32) |
 | US8 – Filter posts by subject (optional) | Done (#29) |
 
 Also in Sprint 2: the Selenium black-box test (#30), the class diagram (#5), the coverage report (#28), the burndown chart (#26), and the scrum notes (#27, #33). Released as **v2**.
 
 ## Completed and incomplete stories
 
-<!-- TODO: final list at the end of Sprint 2. -->
-- **Completed:** US1, US2, US3, US4, US5, US6, US8.
-- **In progress at the time of writing:** US7 (approved, #32).
+- **Completed:** all eight stories, US1–US8 (28 of 28 points): the six required stories and both optional ones.
+- **Incomplete:** none.
 
 ## Lessons learned
 
 - **Check admin rights before moving a repo.** Transferring the first repo to the course organization removed the owner's admin access, so we couldn't invite people or protect `main`. We lost about two days before creating this repo under Soul's account (see the note below).
 - **Point every PR at `dev`.** PR #24 was based on another feature branch and merged into it instead of `dev`, so it had to be redone as #25. The first US5 PR (#31) also targeted `main` by mistake before being switched to `dev`.
 - **Run the full test suite before approving.** Some tests only run against PostgreSQL, so a quick local run can skip them. A combined integration run caught two failing US5 tests that a skipped run missed.
+- **Re-run the full suite after resolving merge conflicts.** Merging `dev` into the US6 branch kept US5's success message and silently dropped US6's teacher answer message. Only the PostgreSQL run on the final `dev` caught it (fixed in #38).
 - **Write the documentation along with the code.** The scrum notes, diagrams, and README were left for the last days, which made the final day crowded.
 - **Keep the board and issues current.** PRs into `dev` don't close their issues, so finished issues have to be closed by hand.
 
